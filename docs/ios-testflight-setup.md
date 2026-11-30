@@ -169,9 +169,10 @@ as **ios-logs**. Common causes:
 
 ## Still needed before the public App Store release
 
-- **A real app icon.** `ios/app_store_icon_1024.png` is rendered from
-  `icon.svg`, which is still Godot's default logo. Replace `icon.svg` with
-  Magic War's own icon (1024x1024, no transparency) and regenerate the PNG.
+- **App icon: done.** The Knight icon is `icon.png` (the project icon, also
+  used by Android and the web build) and `ios/app_store_icon_1024.png` (the
+  same 1024x1024 image, no transparency, as Apple requires). To change it,
+  replace both files with the new 1024x1024 PNG.
 - **Real ads and purchases**: see `docs/ios-and-ads-setup.md`
   (`autoload/ads.gd` and `autoload/store.gd` are still test placeholders).
 - **Privacy details** in App Store Connect, and a privacy policy URL.

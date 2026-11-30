@@ -20,3 +20,10 @@ project.godot.bak
 /build/android/
 *.keystore
 *.jks
+
+# Promo material stays on this PC, not in the public repo: the ad images,
+# videos and their frames (marketing/), the generators that make them
+# (tools/promo/), and any videos saved into the project folder.
+/marketing/
+/tools/promo/
+/*.mp4
