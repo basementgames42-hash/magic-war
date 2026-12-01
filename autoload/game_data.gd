@@ -45,6 +45,7 @@ var armed: Array[String] = []         # Next-run consumables bought and waiting 
 var run_effects: Array[String] = []   # Next-run consumables working in this run
 var premium: Array[String] = []       # Premium upgrades owned (saved)
 var purchase_tokens: Array[String] = []  # Store purchases already granted (saved; see Store)
+var install_id: String = ""            # Random id for this install, sent to the purchase checker (saved)
 const MAX_PURCHASE_TOKENS: int = 100
 var free_revive: bool = false         # Phoenix Feather's revive, still unused this run
 
@@ -218,6 +219,15 @@ func add_stock(id: String) -> bool:
 	stock[id] = stock_count(id) + 1
 	save_game()
 	return true
+
+func get_install_id() -> String:
+	# Made once per install (random, no personal data) and kept in the save, so
+	# the purchase checker can tell one install from another.
+	if install_id == "":
+		var crypto := Crypto.new()
+		install_id = crypto.generate_random_bytes(12).hex_encode()
+		save_game()
+	return install_id
 
 func has_purchase_token(token: String) -> bool:
 	return token in purchase_tokens
@@ -450,6 +460,7 @@ func save_game() -> void:
 		"quests": quests,
 		"quest_bonus_claimed": quest_bonus_claimed,
 		"purchase_tokens": purchase_tokens,
+		"install_id": install_id,
 	}
 	var file := FileAccess.open(save_path, FileAccess.WRITE)
 	file.store_string(JSON.stringify(data))
@@ -497,6 +508,7 @@ func load_game() -> void:
 			premium.append(str(id))
 	for token in data.get("purchase_tokens", []):
 		purchase_tokens.append(str(token))
+	install_id = str(data.get("install_id", ""))
 	quest_day = str(data.get("quest_day", ""))
 	quest_bonus_claimed = bool(data.get("quest_bonus_claimed", false))
 	quests.clear()

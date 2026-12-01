@@ -76,9 +76,27 @@ Google Play Billing only works in builds installed **from Google Play**:
 4. Check: buying gems, cancelling, a slow card (pending, then granted later),
    Unlock Everything, reinstalling and pressing Restore Purchases.
 
+## iOS purchases (done in code, untested)
+
+- `autoload/store.gd` has an APPLE mode: StoreKit 2 through the godot-iap
+  plugin (`addons/godot-iap`, v4.4.0, MIT). Same product ids as Play; create
+  them in App Store Connect (gem packs = Consumable, unlock_all =
+  Non-Consumable). Transactions are checked by StoreKit on the device, granted
+  once (transaction id saved), then finished; Restore Purchases uses
+  AppStore.sync().
+- godot-iap is patched to be iOS-only (see the note at the top of
+  `addons/godot-iap/godot_iap_plugin.gd`); keep the patch when updating it.
+- Its `bin/godot_iap.gdextension` is stored as `.ios-only` so desktop, web and
+  Android builds don't log load errors. The TestFlight workflow switches it on
+  before exporting and runs the plugin's framework-embedding fix.
+- The iOS minimum is now iOS 17 (the plugin's requirement).
+- Test with TestFlight (sandbox purchases are free) once the Apple Developer
+  account exists.
+
 ## Still to do
 
-- iOS: the AdMob plugin also covers iOS; purchases need the StoreKit 2 plugin
-  and the TestFlight workflow updated.
+- iOS ads: the AdMob plugin's iOS half (AdmobPlugin-iOS-v7.0.zip) is not
+  installed yet, and the TestFlight workflow needs to add Google's ads SDK
+  (Swift Package) and SKAdNetwork ids. Until then iPhone builds show no ads.
 - Optional server check of purchases before launch (Cloudflare Worker).
 - Refunds are not taken back in the game (needs the server check).

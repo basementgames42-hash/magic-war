@@ -1,0 +1,17 @@
+# Cloudflare Worker settings. Deploy with:  npx wrangler deploy
+# (see README.md in this folder for the one-time setup)
+name = "magic-war-purchases"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+PACKAGE_NAME = "com.basementgames.magicwar"   # Android package name
+BUNDLE_ID = "com.basementgames.magicwar"      # iOS bundle id
+CONSUMABLES = "gems_100,gems_550,gems_1200"    # Products only one install may redeem
+
+# Which install redeemed each gem-pack purchase. Create it once with
+#   npx wrangler kv namespace create REDEEMED
+# and paste the id it prints here.
+[[kv_namespaces]]
+binding = "REDEEMED"
+id = "PASTE_KV_NAMESPACE_ID_HERE"
