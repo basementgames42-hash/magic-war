@@ -150,7 +150,6 @@ func _process(delta: float) -> void:
 			enemy_type = enemy_order[mini(wave, enemy_order.size() - 1)]
 		update_damage_bonus()
 	if endless:
-		$HUD/TimerLabel.text += "  ·  Wave %d" % (wave + 1)
 		drift_map(delta)
 		check_unlocks()
 
@@ -592,18 +591,17 @@ func fit_hud() -> void:
 	layout_hud()
 
 func layout_hud() -> void:
-	# Top-left column, top to bottom: the Level ribbon with this run's effect
-	# icons beside it (wrapping onto more rows rather than running past the
-	# health bar), then on phones the timer, then the ad offer card and boost
-	# badges. Runs every frame: cheap, and follows the Level ribbon widening
-	# at level 10 and icons coming and going.
+	# Top-left column, top to bottom:
+	#   1. the Level ribbon (on phones, the timer right under it)
+	#   2. this run's consumables (Elixir, Charm, Tome), wrapping onto more
+	#      rows rather than running past the health bar
+	#   3. timed boosts won from ads, newest last
+	#   4. the ad offer card, when one is up
+	# Each part pushes the ones below it down. Runs every frame: cheap, and
+	# follows the Level ribbon widening at level 10 and things coming and going.
 	var level: Control = $HUD/LevelLabel
 	var hp: Control = $HUD/HPBar
 	var below: float = level.position.y + level.size.y
-	if effect_icons:
-		effect_icons.max_right = hp.position.x + hp.size.x + 10.0
-		effect_icons.place_icons()
-		below = maxf(below, effect_icons.bottom())
 	var clock: Label = $HUD/TimerLabel
 	if WindowControls.is_narrow():
 		# No room beside the health bar: the timer goes under the Level row.
@@ -621,8 +619,14 @@ func layout_hud() -> void:
 		clock.offset_right = 90.0
 		clock.offset_top = 26.0
 		clock.offset_bottom = 86.0
+	if effect_icons:
+		effect_icons.position = Vector2(level.position.x, below + 6.0)
+		effect_icons.max_right = hp.position.x + hp.size.x + 10.0
+		effect_icons.place_icons()
+		if not effect_icons.shown.is_empty():
+			below = effect_icons.bottom() + 2.0
 	if ad_card:
-		ad_card.set_home(Vector2(level.position.x, below + 8.0))
+		ad_card.set_column(Vector2(level.position.x, below + 8.0))
 
 func show_map_banner(text: String = "") -> void:
 	# The map's name fades out over the first few seconds of a run (and in
@@ -640,7 +644,7 @@ func show_map_banner(text: String = "") -> void:
 	banner.offset_left = -220.0
 	banner.offset_right = 220.0
 	banner.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	# Below the clock and clear of the consumable icons beside the Level ribbon.
+	# Below the clock and clear of the left column.
 	# On phones the left column (Level, timer, ad card) fills the top, so the
 	# banner goes below it instead of on top of it.
 	banner.offset_top = 150.0

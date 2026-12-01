@@ -8,7 +8,7 @@ extends Control
 # res://config/balance.tres (boost_*). Its countdowns stop whenever the game
 # is paused, like everything in a run.
 #
-# Earned x2 boosts run on their own timers, listed under the card, so the card
+# Earned x2 boosts run on their own timers, listed above the card, so the card
 # goes away after the reward and the next offer still comes on schedule. Boosts
 # of different kinds stack; one already running is not offered again.
 
@@ -56,16 +56,16 @@ func _ready() -> void:
 	badges.add_theme_constant_override("separation", 4)
 	add_sibling.call_deferred(badges)
 
-func set_home(spot: Vector2) -> void:
-	# Main keeps the card (and the boost badges under it) below the Level
-	# ribbon, effect icons and, on phones, the timer.
-	if spot == home:
-		return
-	var shift: Vector2 = spot - home
-	home = spot
-	position += shift
+func set_column(top: Vector2) -> void:
+	# Main gives the spot under the Level ribbon and effect icons. The running
+	# boost badges go there, newest last, and the offer card goes under them.
+	# The card glides to its new height in _process.
+	var y: float = top.y
 	if badges != null:
-		badges.position = home + Vector2(4, CARD_SIZE.y + 8)
+		badges.position = top
+		if not badge_nodes.is_empty():
+			y += badges.get_combined_minimum_size().y + 8.0
+	home = Vector2(top.x, y)
 
 # --- Look ---------------------------------------------------------------------
 
@@ -178,13 +178,13 @@ func show_card(eyebrow_text: String, title_text: String, detail_text: String, cl
 	bar.visible = state == State.OFFERING
 	if not visible:
 		visible = true
-		position = home + Vector2(-CARD_SIZE.x - 30, 0)  # Slides in from the left
-		create_tween().tween_property(self, "position", home, 0.35) \
+		position = Vector2(home.x - CARD_SIZE.x - 30, home.y)  # Slides in from the left
+		create_tween().tween_property(self, "position:x", home.x, 0.35) \
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func hide_card() -> void:
 	var t := create_tween()
-	t.tween_property(self, "position", home + Vector2(-CARD_SIZE.x - 30, 0), 0.25) \
+	t.tween_property(self, "position:x", home.x - CARD_SIZE.x - 30, 0.25) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	t.tween_callback(func(): visible = false)
 
@@ -227,6 +227,8 @@ func _process(delta: float) -> void:
 				wait_for_next_offer()
 				hide_card()
 	tick_boosts(delta)
+	# Glides up or down when things above it in the column come or go.
+	position.y = lerpf(position.y, home.y, minf(1.0, delta * 12.0)) if visible else home.y
 	if visible:
 		glow.queue_redraw()
 		bar.queue_redraw()

@@ -27,8 +27,8 @@ permissions:
   contents: read
 
 env:
-  GODOT_VERSION: "4.7"
-  GODOT_RELEASE: "4.7-stable"
+  GODOT_VERSION: "4.7.2"           # Same Godot as the editor and the web build
+  GODOT_RELEASE: "4.7.2-stable"
   BUNDLE_ID: com.basementgames.magicwar      # Must match the App ID in your Apple account
   ASSETS_REPO: basementgames42-hash/magic-war-assets  # Private repo holding scenes/assets
 
