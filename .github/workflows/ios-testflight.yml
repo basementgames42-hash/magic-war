@@ -92,6 +92,15 @@ jobs:
             -e "s|^application/version=.*|application/version=\"${{ github.run_number }}\"|" \
             export_presets.cfg
 
+      # In-app purchases on iOS use the godot-iap GDExtension. Its config file
+      # is kept switched off in the repo (".ios-only") because it only has an
+      # iOS library and would log load errors on desktop, web and Android.
+      - name: Switch on the iOS purchase plugin
+        run: |
+          cd addons/godot-iap/bin
+          mv godot_iap.gdextension.ios-only godot_iap.gdextension
+          [ -f godot_iap.gdextension.uid.ios-only ] && mv godot_iap.gdextension.uid.ios-only godot_iap.gdextension.uid || true
+
       - name: Import the project
         run: ~/godot/godot --headless --path . --import
 
@@ -100,6 +109,11 @@ jobs:
           mkdir -p build/ios
           ~/godot/godot --headless --path . --export-release "iOS" build/ios/MagicWar.xcodeproj
           test -d build/ios/MagicWar.xcodeproj || { echo "::error::Godot did not write the Xcode project"; exit 1; }
+
+      # godot-iap's own fix: embed its Swift frameworks as proper framework
+      # bundles (with their Info.plist), or the app fails App Store validation.
+      - name: Embed the purchase plugin's frameworks
+        run: IOS_EXPORT_DIR=build/ios XCODEPROJ=build/ios/MagicWar.xcodeproj bash addons/godot-iap/scripts/fix_ios_embed.sh
 
       - name: Pack the Xcode project
         run: tar -C build -czf ios-project.tgz ios
