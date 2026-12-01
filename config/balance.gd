@@ -76,7 +76,7 @@ extends Resource
 ## weapons below are tuned to sit on the same scale: weaker than the starting
 ## weapon at level 1, catching up to (and in a crowd passing) it when maxed.
 ## Monk's Fireball damage per hit.
-@export_range(1, 50) var fireball_damage: int = 1
+@export_range(1, 50) var fireball_damage: int = 20
 ## Share of Fireball damage the explosion deals to other enemies close to the
 ## impact (0.5 = half). Without it the Monk can only fight one enemy at a time.
 @export_range(0.0, 1.0, 0.05) var fireball_splash: float = 0.5
@@ -87,11 +87,11 @@ extends Resource
 ## Arcane Orbit damage per orb hit.
 @export_range(1, 50) var orbit_damage: int = 9
 ## Warrior's Cleave damage per enemy hit.
-@export_range(1, 50) var cleave_damage: int = 1
+@export_range(1, 50) var cleave_damage: int = 20
 ## Lancer's Lance Thrust damage per enemy hit.
-@export_range(1, 50) var thrust_damage: int = 1
+@export_range(1, 50) var thrust_damage: int = 20
 ## Archer's Piercing Arrow damage per enemy hit.
-@export_range(1, 50) var arrow_damage: int = 1
+@export_range(1, 50) var arrow_damage: int = 14
 ## Starting-weapon damage level-up ("Honed Edge" etc.): adds this share of
 ## the hero's base weapon damage per pick (0.15 = +3 on a 20-damage weapon).
 @export_range(0.05, 1.0, 0.05) var damage_pick_bonus: float = 0.15
@@ -166,7 +166,7 @@ extends Resource
 @export_group("Enemy Speed")
 ## Normal enemy move speed (pixels/second). Compare with Player Speed.
 ## Each enemy type multiplies it (config/levels.gd).
-@export_range(50.0, 500.0, 5.0) var enemy_speed: float = 190.0
+@export_range(50.0, 500.0, 5.0) var enemy_speed: float = 100.0
 ## Elite (giant) enemy move speed. Keep it below Enemy Speed: elites are slow.
 @export_range(30.0, 500.0, 5.0) var elite_speed: float = 70.0
 ## From this enemy type on (3 = the 3rd type to appear in a run), enemies move
@@ -232,7 +232,7 @@ extends Resource
 
 @export_group("Enemy Toughness")
 ## Normal enemy health at the start of a run (+2 per minute, +15% per wave).
-@export_range(1, 50) var enemy_health: int = 4
+@export_range(1, 50) var enemy_health: int = 3
 ## Elite health at the start of a run (+20 per minute, +15% per wave).
 @export_range(1, 500) var elite_health: int = 60
 

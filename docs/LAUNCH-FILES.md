@@ -47,3 +47,8 @@ the project folder on purpose, so it can never be committed or published.
 |---|---|
 | Android build tools (Java 17, Android SDK, NDK) | `D:\Godot\android-tools\` |
 | Built Android test app / Play bundle | `build/android/` (not in git) |
+
+## Art licences
+
+Status of the Tiny Swords and Items Pack licences: `docs/art-licences.md`.
+

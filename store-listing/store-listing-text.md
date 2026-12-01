@@ -90,6 +90,6 @@ PEGI 7. The questionnaire answers are prepared in item 4.
 | `screenshots/ipad-13in-2752x2064/` | App Store iPad screenshots (13" display, landscape) |
 | `screenshots/google-play-1920x1080/` | Play Console phone screenshots (also fine for tablets) |
 
-Screenshots are numbered in the suggested display order. The game's own app
-icon (shown on the phone's home screen) is still Godot's default logo; it gets
-swapped for this icon in item 8.
+Screenshots are numbered in the suggested display order. The store icons are
+the same picture as the game's own icon (`icon.png` and
+`ios/app_store_icon_1024.png`), as Apple requires.

@@ -8,8 +8,11 @@
 # removed it from there. Override the locations with the environment variables
 # MAGICWAR_KEYSTORE / GODOT (path to Godot.exe) if they move.
 #
-# Before each Play upload, raise version/code (and version/name) in the
-# "Android Play Store" export preset: Play rejects a version code it has seen.
+# Versions: the version players see ("1.0.0") is the project's
+# application/config/version (Project Settings > Application > Config >
+# Version); raise it for each release. The version code Play needs (a number
+# that must grow with every upload) is set automatically from the date and
+# hour (yyMMddHH, e.g. 26120114), so two uploads only clash within one hour.
 
 $ErrorActionPreference = "Stop"
 $project = Split-Path $PSScriptRoot -Parent
@@ -54,12 +57,28 @@ $env:ANDROID_HOME = "$tools\sdk"
 
 New-Item -ItemType Directory -Force (Split-Path $out) | Out-Null
 if (Test-Path $out) { Remove-Item $out }
-Write-Host "== Building signed Play Store bundle..."
-$ErrorActionPreference = "Continue"
-& $godot --headless --path $project --export-release "Android Play Store" $out 2>&1 |
-	Where-Object { $_ -notmatch "\[\s*\d+% \]" } | Out-Null
-$ErrorActionPreference = "Stop"
-Remove-Item Env:GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD
+
+# Stamp this build's version code into the Play Store preset (put back after).
+$presets = Join-Path $project "export_presets.cfg"
+$original = [IO.File]::ReadAllText($presets)
+$versionCode = [int](Get-Date -Format "yyMMddHH")
+$start = $original.IndexOf('name="Android Play Store"')
+if ($start -lt 0) { throw "No 'Android Play Store' preset in export_presets.cfg" }
+$codeAt = $original.IndexOf("version/code=", $start)
+$codeEnd = $original.IndexOf("`n", $codeAt)
+$stamped = $original.Substring(0, $codeAt) + "version/code=$versionCode" + $original.Substring($codeEnd)
+[IO.File]::WriteAllText($presets, $stamped, (New-Object Text.UTF8Encoding $false))
+
+Write-Host "== Building signed Play Store bundle (version code $versionCode)..."
+try {
+	$ErrorActionPreference = "Continue"
+	& $godot --headless --path $project --export-release "Android Play Store" $out 2>&1 |
+		Where-Object { $_ -notmatch "\[\s*\d+% \]" } | Out-Null
+} finally {
+	$ErrorActionPreference = "Stop"
+	[IO.File]::WriteAllText($presets, $original, (New-Object Text.UTF8Encoding $false))
+	Remove-Item Env:GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD -ErrorAction SilentlyContinue
+}
 
 if (-not (Test-Path $out)) { throw "Build failed: no bundle at $out" }
 
@@ -68,5 +87,7 @@ $check = & "$tools\jdk17\bin\jarsigner.exe" -verify $out 2>&1 | Out-String
 if ($check -notmatch "jar verified") { throw "Signature check failed:`n$check" }
 $size = [math]::Round((Get-Item $out).Length / 1MB, 1)
 Write-Host ""
+$appVersion = (Select-String -Path (Join-Path $project "project.godot") -Pattern '^config/version="([^"]*)"').Matches[0].Groups[1].Value
 Write-Host "Signed bundle ready ($size MB): $out"
+Write-Host "Version $appVersion (code $versionCode)"
 Write-Host "Upload it in Play Console > Test and release > Internal testing."
